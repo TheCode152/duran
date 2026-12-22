@@ -1,0 +1,17 @@
+name: Build IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - run: |
+          xcodebuild -project DuranFamily.xcodeproj -target DuranFamily -configuration Release -sdk iphoneos SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload
+          cp -R build/Release-iphoneos/DuranFamily.app Payload/
+          zip -r DuranFamilyManagement.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DuranFamilyManagement
+          path: DuranFamilyManagement.ipa
